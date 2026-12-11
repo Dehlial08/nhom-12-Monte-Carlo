@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Nhóm 12 – Mô phỏng Monte Carlo</title>
+<meta name="claude:search" content="Trang web giới thiệu đề tài mô phỏng Monte Carlo bằng tiếng Việt, gồm công cụ mô phỏng lợi nhuận tháng của quán cà phê có thanh trượt và biểu đồ và quá trình thực hiện. Giao diện tím sáng tối, giống một trang giới thiệu nhóm.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f1fb;--bg2:#e6dff6;--card:#fff;--ink:#1d1a33;--mute:#5d5a7a;--line:#d9d3ee;--ac:#6d4fc2;--ac2:#7656c9;--loss:#c8453b;--bar:#a78bfa;--tg:#b5700a;--nav:rgba(255,255,255,.92);--soft:#f1edfb;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10152f;--bg2:#432d70;--card:rgba(255,255,255,.08);--ink:#fff;--mute:#c9c8ed;--line:rgba(255,255,255,.16);--ac:#c4b5fd;--loss:#f58a80;--tg:#f4bd5f;--nav:rgba(10,10,35,.92);--soft:rgba(255,255,255,.06);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10152f;--bg2:#432d70;--card:rgba(255,255,255,.08);--ink:#fff;--mute:#c9c8ed;--line:rgba(255,255,255,.16);--ac:#c4b5fd;--loss:#f58a80;--tg:#f4bd5f;--nav:rgba(10,10,35,.92);--soft:rgba(255,255,255,.06);color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(env(safe-area-inset-top,0px) + 80px)}
+body{margin:0;min-height:100vh;color:var(--ink);background:linear-gradient(135deg,var(--bg),var(--bg2)) fixed;font:400 15px/1.7 "Be Vietnam Pro","Segoe UI",system-ui,Arial,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--nav);z-index:101}
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:100;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 6%;background:var(--nav);backdrop-filter:blur(12px)}
+.nav b{font-size:20px;color:var(--ac)}
+.nav ul{display:flex;flex-wrap:wrap;gap:6px 22px;list-style:none;margin:0;padding:0}
+.nav a{color:var(--ink);text-decoration:none;font-size:14px}
+.nav a:hover{color:var(--ac)}
+header{text-align:center;padding:56px 20px 36px}
+h1{font-size:clamp(26px,5vw,40px);line-height:1.25;margin:0 0 12px}
+header p{color:var(--mute);margin:6px auto;max-width:62ch}
+.line{width:96px;height:4px;background:var(--bar);border-radius:8px;margin:16px auto}
+.wrap{max-width:1080px;margin:0 auto;padding:12px 16px 40px}
+section{margin-bottom:56px}
+h2.t{text-align:center;font-size:26px;color:var(--ac);margin:0 0 26px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.card h3{margin:0 0 8px;color:var(--ac);font-size:17px}
+.card p{margin:0 0 8px}
+.num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ac2);color:#fff;margin-right:8px;font-size:14px}
+.grid{display:grid;grid-template-columns:330px 1fr;gap:16px}
+@media(max-width:840px){.grid{grid-template-columns:1fr}}
+.f{margin-bottom:12px}
+.f label{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.f label b{color:var(--ac);font-weight:500;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--ac2);margin:4px 0 0}
+.btns{display:flex;gap:8px;margin-top:6px}
+button{flex:1;font:500 14px "Be Vietnam Pro",system-ui,sans-serif;padding:10px 14px;border-radius:10px;border:1px solid var(--ac2);background:var(--ac2);color:#fff;cursor:pointer}
+button.alt{background:transparent;color:var(--ac)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--tg);outline-offset:2px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.s{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--soft)}
+.s span{display:block;font-size:12px;color:var(--mute)}
+.s strong{font-size:19px}
+.loss{color:var(--loss)}.ok{color:var(--ac)}
+#chart{width:100%;height:auto;display:block}
+.leg{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--mute);margin-top:6px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.read{margin:12px 0 0;padding:10px 12px;border-left:4px solid var(--bar);background:var(--soft);border-radius:0 10px 10px 0}
+.how{margin-bottom:16px}
+.how ol{margin:0;padding-left:20px}
+.how li{margin-bottom:4px}
+.note{font-size:12px;color:var(--mute);margin-top:12px}
+footer{text-align:center;padding:28px;color:var(--mute);background:var(--soft)}
+.tb{width:100%;border-collapse:collapse;font-size:13px}
+.tb th,.tb td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.tb th{background:var(--soft)}
+.sc{overflow-x:auto}
+</style>
+</head>
+<body>
+<nav class="nav"><b>Nhóm 12</b>
+<ul><li><a href="#home">Trang chủ</a></li><li><a href="#sim">Mô phỏng</a></li><li><a href="#process">Quá trình</a></li></ul></nav>
+
+<header id="home">
+<h1>Mô phỏng Monte Carlo: dự báo lợi nhuận và rủi ro kinh doanh</h1>
+<div class="line"></div>
+<p>Sản phẩm số của Nhóm 12 – Môn Năng lực số ứng dụng</p>
+<p>Chào mừng bạn đến với trang giới thiệu nhóm và công cụ mô phỏng do chúng em xây dựng.</p>
+</header>
+
+<div class="wrap">
+<section id="sim">
+<h2 class="t">Công cụ mô phỏng</h2>
+<div class="card how">
+<h3>Cách sử dụng</h3>
+<ol>
+<li><b>Chọn giả định:</b> kéo các thanh bên dưới, mỗi thanh ứng với một dòng trong bảng thông số. Các giá trị phụ (nguyên liệu ±8%, độ lệch chuẩn 25 khách, tối đa 180 khách, đối thủ làm giảm 15%) giữ như trong bảng.</li>
+<li><b>Bấm “Chạy mô phỏng”:</b> máy tính thử tháng kinh doanh nhiều lần (mặc định 5.000 lần). Mỗi lần ra một mức lãi khác nhau nên bấm lại sẽ lệch nhẹ.</li>
+<li><b>Đọc kết quả:</b> ô số cho biết lãi trung bình và khả năng bị lỗ. Mỗi cột trên biểu đồ là số tháng có mức lãi trong khoảng đó, cột đỏ là tháng lỗ, vạch cam là lãi mong muốn.</li>
+<li><b>Thử tình huống:</b> đổi giá bán, chi phí cố định hoặc xác suất có đối thủ rồi bấm chạy lại để so sánh. Bấm “Đặt lại” để về giá trị mặc định trong bảng.</li>
+</ol>
+<p class="note">Kéo thanh xong cần bấm “Chạy mô phỏng” thì kết quả mới cập nhật.</p>
+</div>
+<div class="card how"><h3>Thông số mặc định của mô phỏng</h3><div class="sc"><table class="tb"><tr><th>Thông số</th><th>Giá trị mặc định</th><th>Tính chất</th></tr><tr><td>Giá bán mỗi ly</td><td>45 nghìn đồng</td><td>Cố định (người dùng chọn)</td></tr><tr><td>Chi phí nguyên liệu mỗi ly</td><td>18 nghìn đồng, biến động ±8% theo tháng</td><td>Ngẫu nhiên</td></tr><tr><td>Số khách mỗi ngày</td><td>Trung bình 120, độ lệch chuẩn 25, tối đa 180</td><td>Ngẫu nhiên</td></tr><tr><td>Biến động nhu cầu theo tháng</td><td>±10%</td><td>Ngẫu nhiên</td></tr><tr><td>Đối thủ mở quán gần đó</td><td>Xác suất 20%, làm giảm 15% số khách</td><td>Ngẫu nhiên</td></tr><tr><td>Chi phí cố định</td><td>2,8 triệu đồng/ngày</td><td>Cố định</td></tr><tr><td>Số ngày mở cửa / số lần mô phỏng</td><td>30 ngày / 5.000 lần</td><td>Cố định</td></tr><tr><td>Độ nhạy của khách với giá</td><td>1,5 (giá tăng 10% thì khách giảm khoảng 13%)</td><td>Cố định</td></tr><tr><td>Lãi mong muốn</td><td>15 triệu đồng/tháng</td><td>Cố định</td></tr></table></div></div>
+<div class="grid">
+<div class="card"><h3>Bạn điều chỉnh</h3><div id="ctl"></div><div class="btns"><button id="run">Chạy mô phỏng</button><button id="reset" class="alt">Đặt lại</button></div></div>
+<div class="card" aria-live="polite"><h3>Kết quả</h3><div class="stats" id="stats"></div>
+<svg id="chart" viewBox="0 0 640 300" role="img" aria-label="Biểu đồ phân phối lợi nhuận một tháng"></svg>
+<div class="leg"><span><i style="background:var(--loss)"></i>Tháng bị lỗ</span><span><i style="background:var(--bar)"></i>Tháng có lãi</span><span><i style="background:var(--tg)"></i>Lãi mong muốn</span></div>
+<p class="read" id="read"></p></div>
+</div>
+<p class="note">Các con số mặc định chỉ là giả định để minh họa, không phải số liệu thực tế của một quán cụ thể. Quán được giả định có khoảng 120 khách mỗi ngày khi bán giá 45 nghìn đồng. Đơn vị tiền: nghìn đồng (đầu vào) và triệu đồng (kết quả). Giá tăng 10% thì số khách giảm khoảng 13% (mức ngại giá mặc định 1,5). Quán có trần phục vụ mỗi ngày, và mỗi tháng có thể xuất hiện đối thủ mở quán gần đó.</p>
+</section>
+
+<section id="process">
+<h2 class="t">Quá trình thực hiện</h2>
+<div class="card" style="margin-bottom:12px"><h3><span class="num">1</span>Xác định bài toán</h3><p>Chọn tình huống quán cà phê và câu hỏi cần trả lời: một tháng lãi bao nhiêu và có nguy cơ lỗ không.</p></div>
+<div class="card" style="margin-bottom:12px"><h3><span class="num">2</span>Xây dựng mô hình</h3><p>Lập công thức tính lãi từ giá bán, số khách, tiền nguyên liệu và chi phí cố định, kèm quy luật khách giảm khi giá tăng.</p></div>
+<div class="card" style="margin-bottom:12px"><h3><span class="num">3</span>Thêm yếu tố ngẫu nhiên</h3><p>Cho số khách, giá nguyên liệu và việc có đối thủ thay đổi ngẫu nhiên, vì ngoài đời không có gì cố định.</p></div>
+<div class="card" style="margin-bottom:12px"><h3><span class="num">4</span>Chạy nhiều lần</h3><p>Lặp lại hàng nghìn lần bằng Excel, Google Sheets và trang web này để có đủ kết quả đáng tin.</p></div>
+<div class="card"><h3><span class="num">5</span>Phân tích và ra quyết định</h3><p>Đọc lãi trung bình, khả năng lỗ và biểu đồ, rồi thử đổi giá bán hoặc chi phí để chọn phương án tốt hơn.</p></div>
+</section>
+</div>
+<footer>Nhóm 12 – Môn Năng lực số ứng dụng</footer>
+
+<script>
+"use strict";
+var DEF={price:45,elast:1.5,refPrice:45,cost:18,costVar:8,cust:120,custSd:25,demVar:10,cap:180,compProb:20,compDrop:15,fixed:2800,days:30,runs:5000,target:15};
+var DEFS=[["price","Giá bán mỗi ly (nghìn đồng)",20,90,1],["cost","Chi phí nguyên liệu mỗi ly (nghìn đồng)",5,40,1],["cust","Số khách mỗi ngày, trung bình (khi bán giá 45 nghìn đồng)",80,160,5],["demVar","Biến động nhu cầu theo tháng (±%)",0,30,1],["compProb","Xác suất đối thủ mở quán gần đó (%)",0,100,5],["fixed","Chi phí cố định mỗi ngày (nghìn đồng)",1500,4500,50],["days","Số ngày mở cửa",20,31,1],["runs","Số lần mô phỏng",500,20000,500],["elast","Độ nhạy của khách với giá (0 = không ngại, 4 = rất ngại)",0,4,0.1],["target","Lãi mong muốn mỗi tháng (triệu đồng)",0,60,1]];
+var P=Object.assign({},DEF),ctl=document.getElementById("ctl");
+DEFS.forEach(function(d){var k=d[0],w=document.createElement("div");w.className="f";
+w.innerHTML='<label for="i_'+k+'"><span>'+d[1]+'</span><b id="v_'+k+'"></b></label><input type="range" id="i_'+k+'" min="'+d[2]+'" max="'+d[3]+'" step="'+d[4]+'">';
+ctl.appendChild(w);var inp=w.querySelector("input");inp.value=P[k];
+inp.addEventListener("input",function(){P[k]=+inp.value;show(k)});show(k)});
+function show(k){document.getElementById("v_"+k).textContent=P[k].toLocaleString("vi-VN")}
+function setAll(){DEFS.forEach(function(d){var k=d[0];document.getElementById("i_"+k).value=P[k];show(k)})}
+function gauss(){var u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function fmt(x,d){return x.toLocaleString("vi-VN",{minimumFractionDigits:d,maximumFractionDigits:d})}
+function pct(a,q){var i=(a.length-1)*q,lo=Math.floor(i),hi=Math.ceil(i);return a[lo]+(a[hi]-a[lo])*(i-lo)}
+function simulate(){
+var R=P.runs,res=new Float64Array(R),pf=Math.pow(P.price/P.refPrice,-P.elast);
+for(var r=0;r<R;r++){
+var dm=Math.max(0.2,1+gauss()*P.demVar/100)*(Math.random()<P.compProb/100?1-P.compDrop/100:1),cm=Math.max(0.3,1+gauss()*P.costVar/100),cc=P.cost*cm,tot=0;
+for(var d=0;d<P.days;d++){var n=Math.min(P.cap,Math.max(0,(P.cust*dm+gauss()*P.custSd)*pf));tot+=n*(P.price-cc)-P.fixed}
+res[r]=tot/1000}
+return res}
+function draw(res){
+var a=Array.from(res).sort(function(x,y){return x-y}),R=a.length,sum=0,i;
+for(i=0;i<R;i++)sum+=a[i];
+var mean=sum/R,med=pct(a,.5),p5=pct(a,.05),p95=pct(a,.95),pl=a.filter(function(x){return x>0}).length/R,pt=a.filter(function(x){return x>=P.target}).length/R;
+document.getElementById("stats").innerHTML=[["Lãi trung bình",fmt(mean,1)+" triệu",mean>=0?"ok":"loss"],["Tháng bình thường lãi",fmt(med,1)+" triệu",""],["Khả năng có lãi",fmt(pl*100,1)+"%",pl>=.8?"ok":"loss"],["Khả năng bị lỗ",fmt((1-pl)*100,1)+"%",(1-pl)>.2?"loss":"ok"],["Khả năng đạt "+P.target+" triệu",fmt(pt*100,1)+"%",""],["9 trong 10 tháng lãi khoảng",fmt(p5,1)+" đến "+fmt(p95,1),""]]
+.map(function(s){return '<div class="s"><span>'+s[0]+'</span><strong class="'+s[2]+'">'+s[1]+'</strong></div>'}).join("");
+var lo=a[0],hi=a[R-1],B=40,w=(hi-lo)/B||1,c=new Array(B).fill(0);
+a.forEach(function(x){c[Math.min(B-1,Math.floor((x-lo)/w))]++});
+var mx=Math.max.apply(null,c),L=40,Rr=620,T=14,Bt=268,W=Rr-L,H=Bt-T,s='';
+function X(v){return L+(v-lo)/(hi-lo||1)*W}
+for(i=0;i<B;i++){var x0=lo+i*w,bh=c[i]/mx*H,mid=x0+w/2;
+s+='<rect x="'+(X(x0)+1).toFixed(1)+'" y="'+(Bt-bh).toFixed(1)+'" width="'+Math.max(1,W/B-2).toFixed(1)+'" height="'+bh.toFixed(1)+'" fill="'+(mid<0?'var(--loss)':'var(--bar)')+'"/>'}
+s+='<line x1="'+L+'" y1="'+Bt+'" x2="'+Rr+'" y2="'+Bt+'" stroke="var(--line)"/>';
+if(lo<0&&hi>0)s+='<line x1="'+X(0)+'" y1="'+T+'" x2="'+X(0)+'" y2="'+Bt+'" stroke="var(--ink)" stroke-dasharray="4 3"/><text x="'+(X(0)+4)+'" y="'+(T+10)+'" font-size="11" fill="var(--ink)">0</text>';
+if(P.target>lo&&P.target<hi)s+='<line x1="'+X(P.target)+'" y1="'+T+'" x2="'+X(P.target)+'" y2="'+Bt+'" stroke="var(--tg)" stroke-width="2"/>';
+for(i=0;i<=5;i++){var v=lo+(hi-lo)*i/5;s+='<text x="'+X(v).toFixed(1)+'" y="'+(Bt+16)+'" font-size="11" text-anchor="middle" fill="var(--mute)">'+fmt(v,0)+'</text>'}
+s+='<text x="'+(L+W/2)+'" y="296" font-size="11" text-anchor="middle" fill="var(--mute)">Lợi nhuận một tháng (triệu đồng)</text>';
+document.getElementById("chart").innerHTML=s;
+document.getElementById("read").textContent="Sau "+R.toLocaleString("vi-VN")+" lần thử, tháng kinh doanh trung bình lãi khoảng "+fmt(mean,1)+" triệu đồng. Cứ 100 tháng thì có khoảng "+fmt((1-pl)*100,0)+" tháng bị lỗ. Phần lớn các tháng (9 trên 10) lãi trong khoảng "+fmt(p5,1)+" đến "+fmt(p95,1)+" triệu đồng. Ở mức giá "+P.price+" nghìn đồng, số khách trung bình còn khoảng "+fmt(Math.min(P.cap,P.cust*Math.pow(P.price/P.refPrice,-P.elast)),0)+" mỗi ngày."+(P.elast>1&&P.cost>0?" Với mức ngại giá này, giá cho lãi cao nhất theo lý thuyết khoảng "+fmt(P.cost*P.elast/(P.elast-1),0)+" nghìn đồng.":"")}
+document.getElementById("run").addEventListener("click",function(){draw(simulate())});
+document.getElementById("reset").addEventListener("click",function(){P=Object.assign({},DEF);setAll();draw(simulate())});
+draw(simulate());
+</script>
+</body>
+</html>
